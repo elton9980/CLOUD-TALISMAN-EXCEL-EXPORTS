@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Inventory Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen">
+  <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-md border border-slate-200">
+    <div class="text-center mb-6">
+      <h1 class="text-2xl font-bold text-slate-800">Welcome Back</h1>
+      <p class="text-slate-500 text-sm">Sign in to access the inventory system</p>
+    </div>
+    
+    <div id="error-msg" class="hidden mb-4 p-3 bg-red-100 border border-red-400 text-red-700 text-sm rounded"></div>
+
+    <form id="loginForm" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
+        <input type="email" id="email" required class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-slate-800 border-slate-300">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+        <input type="password" id="password" required class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:outline-none text-slate-800 border-slate-300">
+      </div>
+      
+      <div class="flex items-center justify-between text-sm text-slate-600">
+        <label class="flex items-center space-x-2 cursor-pointer">
+          <input type="checkbox" checked disabled class="rounded text-blue-600">
+          <span>Remember session for 24 hours</span>
+        </label>
+      </div>
+
+      <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 rounded-lg transition duration-200">
+        Sign In
+      </button>
+    </form>
+  </div>
+
+  <script>
+    fetch('/api/me')
+      .then(res => { if (res.ok) window.location.href = '/dashboard.html'; });
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const errorDiv = document.getElementById('error-msg');
+      errorDiv.classList.add('hidden');
+
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        window.location.href = '/dashboard.html';
+      } else {
+        errorDiv.textContent = data.error;
+        errorDiv.classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>

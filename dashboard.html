@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Inventory Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+  <!-- Top Navigation -->
+  <nav class="bg-white border-b border-slate-200 px-6 py-4 flex justify-between items-center shadow-sm">
+    <div class="flex items-center space-x-3">
+      <div class="bg-blue-600 text-white p-2 rounded-lg font-bold">INV</div>
+      <h1 class="text-xl font-bold text-slate-800">Inventory Dashboard</h1>
+    </div>
+    <div class="flex items-center space-x-4">
+      <span id="userEmail" class="text-sm text-slate-600 font-medium"></span>
+      <button id="logoutBtn" class="text-sm bg-slate-200 hover:bg-slate-300 px-3 py-1.5 rounded-md font-medium text-slate-700 transition">
+        Logout
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto p-6">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-900">Store Received vs Issued Summary</h2>
+        <p class="text-slate-500 text-sm">Real-time breakdown aggregated from pmssrvd and pmssivd</p>
+      </div>
+
+      <a href="/api/export-excel" download class="inline-flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2.5 rounded-lg shadow-sm transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+        <span>Export Excel</span>
+      </a>
+    </div>
+
+    <!-- Data Table Container -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-600 uppercase text-xs font-semibold tracking-wider border-b border-slate-200">
+              <th class="py-3 px-6">Store No</th>
+              <th class="py-3 px-6">A-Code</th>
+              <th class="py-3 px-6">Mat Code</th>
+              <th class="py-3 px-6">Mat Sub Code</th>
+              <th class="py-3 px-6 text-right">Qty Received (qtyr)</th>
+              <th class="py-3 px-6 text-right">Qty Issued (qtyi)</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-slate-200 text-sm font-medium">
+            <tr>
+              <td colspan="6" class="text-center py-8 text-slate-400">Loading data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Guard dashboard route & display user email
+    fetch('/api/me')
+      .then(res => {
+        if (!res.ok) throw new Error('Unauthorized');
+        return res.json();
+      })
+      .then(data => {
+        document.getElementById('userEmail').textContent = data.user.email;
+        loadTableData();
+      })
+      .catch(() => {
+        window.location.href = '/';
+      });
+
+    // Fetch and populate table
+    async function loadTableData() {
+      const res = await fetch('/api/inventory');
+      if (res.ok) {
+        const rows = await res.json();
+        const tbody = document.getElementById('tableBody');
+        if (rows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="text-center py-8 text-slate-400">No records found.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map(r => `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3.5 px-6 text-slate-900">${r.storeno}</td>
+            <td class="py-3.5 px-6 text-slate-600">${r.acode}</td>
+            <td class="py-3.5 px-6 text-slate-600">${r.matcode}</td>
+            <td class="py-3.5 px-6 text-slate-600">${r.matsubcode}</td>
+            <td class="py-3.5 px-6 text-right text-emerald-600 font-semibold">${Number(r.qtyr).toLocaleString()}</td>
+            <td class="py-3.5 px-6 text-right text-blue-600 font-semibold">${Number(r.qtyi).toLocaleString()}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // Logout handling
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await fetch('/api/logout', { method: 'POST' });
+      window.location.href = '/';
+    });
+  </script>
+</body>
+</html>
