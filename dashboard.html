@@ -37,28 +37,6 @@
       </a>
     </div>
 
-    <!-- Data Table Container -->
-    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="bg-slate-100 text-slate-600 uppercase text-xs font-semibold tracking-wider border-b border-slate-200">
-              <th class="py-3 px-6">Store No</th>
-              <th class="py-3 px-6">A-Code</th>
-              <th class="py-3 px-6">Mat Code</th>
-              <th class="py-3 px-6">Mat Sub Code</th>
-              <th class="py-3 px-6 text-right">Qty Received (qtyr)</th>
-              <th class="py-3 px-6 text-right">Qty Issued (qtyi)</th>
-            </tr>
-          </thead>
-          <tbody id="tableBody" class="divide-y divide-slate-200 text-sm font-medium">
-            <tr>
-              <td colspan="6" class="text-center py-8 text-slate-400">Loading data...</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
   </main>
 
   <script>
@@ -70,35 +48,14 @@
       })
       .then(data => {
         document.getElementById('userEmail').textContent = data.user.email;
-        loadTableData();
+        
       })
       .catch(() => {
         window.location.href = '/';
       });
 
     // Fetch and populate table
-    async function loadTableData() {
-      const res = await fetch('/api/inventory');
-      if (res.ok) {
-        const rows = await res.json();
-        const tbody = document.getElementById('tableBody');
-        if (rows.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="6" class="text-center py-8 text-slate-400">No records found.</td></tr>';
-          return;
-        }
-        tbody.innerHTML = rows.map(r => `
-          <tr class="hover:bg-slate-50 transition">
-            <td class="py-3.5 px-6 text-slate-900">${r.storeno}</td>
-            <td class="py-3.5 px-6 text-slate-600">${r.acode}</td>
-            <td class="py-3.5 px-6 text-slate-600">${r.matcode}</td>
-            <td class="py-3.5 px-6 text-slate-600">${r.matsubcode}</td>
-            <td class="py-3.5 px-6 text-right text-emerald-600 font-semibold">${Number(r.qtyr).toLocaleString()}</td>
-            <td class="py-3.5 px-6 text-right text-blue-600 font-semibold">${Number(r.qtyi).toLocaleString()}</td>
-          </tr>
-        `).join('');
-      }
-    }
-
+   
     // Logout handling
     document.getElementById('logoutBtn').addEventListener('click', async () => {
       await fetch('/api/logout', { method: 'POST' });
